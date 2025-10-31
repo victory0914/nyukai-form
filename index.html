@@ -834,7 +834,18 @@
     </div>
      <div id="server-error" class="error-message" style="display: none;"></div>
 
-</div><script src="https://cdn.jsdelivr.net/npm/signature_pad@4.0.0/dist/signature_pad.umd.min.js"></script>
+</div><div id="recaptcha-popup" class="recaptcha-overlay">
+    <div class="recaptcha-modal">
+      <h2 class="recaptcha-title">セキュリティ認証</h2>
+      <p class="recaptcha-text">安全のため、チェックをお願いします。</p>
+      <div class="recaptcha-widget-container">
+        <div id="recaptcha-widget"></div>       </div>
+      <div id="recaptcha-error" class="recaptcha-error">
+        「私はロボットではありません」にチェックを入れてください。
+      </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/signature_pad@4.0.0/dist/signature_pad.umd.min.js"></script>
 <script>
    
     const firebaseConfig = {
