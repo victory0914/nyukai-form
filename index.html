@@ -867,7 +867,8 @@
     const serverError = document.getElementById('server-error'); // ← エラーの原因
     const formContainer = document.getElementById('form-container');
     // ▲▲▲ ここまで追記 ▲▲▲
-    
+    let recaptchaWidgetId = null; // ← ★★★ これを追記 ★★★
+
     // --- 初期化処理 ---
     document.addEventListener('DOMContentLoaded', () => {
         console.log("DOMContentLoaded event fired");
