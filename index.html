@@ -859,6 +859,15 @@
     const subjectsCheckboxContainer = document.getElementById('course-subjects-checkboxes');
     const subjectsTableContainerHS = document.getElementById('course-subjects-table-hs');
     const subjectsPlaceholder = document.getElementById('subjects-placeholder');
+
+    // ▼▼▼ ここに以下の5行を追記 ▼▼▼
+    const form = document.getElementById('myForm');
+    const loadingMessage = document.getElementById('loading-message');
+    const recaptchaPopup = document.getElementById('recaptcha-popup');
+    const serverError = document.getElementById('server-error'); // ← エラーの原因
+    const formContainer = document.getElementById('form-container');
+    // ▲▲▲ ここまで追記 ▲▲▲
+    
     // --- 初期化処理 ---
     document.addEventListener('DOMContentLoaded', () => {
         console.log("DOMContentLoaded event fired");
