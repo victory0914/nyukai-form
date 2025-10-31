@@ -1571,6 +1571,7 @@
 
             if (response.ok && result.success) {
                 // 成功！ 完了ページのHTMLで body を上書き (または完了ステップへ移動)
+                if (loadingMessage) loadingMessage.style.display = 'none';
                 console.log("Submission successful!");
                 if (result.htmlContent) {
                      document.body.innerHTML = result.htmlContent; // 退会フォーム方式
