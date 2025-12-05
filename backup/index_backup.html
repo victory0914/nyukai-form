@@ -1,0 +1,2626 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>入会申し込みフォーム</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* 基本スタイル */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            background-color: #c7d870;
+            /* ベース背景色 */
+            min-height: 100vh;
+            line-height: 1.6;
+            padding: 20px;
+            /* bodyにも少しパディング */
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 20px auto;
+            background-color: white;
+            /* カード背景色 */
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        h1,
+        h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            /* 少し広めに */
+            color: #0D3D1C;
+            /* メインカラー */
+            font-weight: 700;
+        }
+
+        h3 {
+            /* お勤め先情報など */
+            margin-top: 25px;
+            margin-bottom: 15px;
+            color: #0D3D1C;
+            border-bottom: 2px solid #ABCD03;
+            padding-bottom: 5px;
+            font-size: 1.1em;
+        }
+
+        /* ステップ表示 */
+        .form-step {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .form-step.active {
+            display: block;
+        }
+
+        /* フォーム要素共通 */
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        /* 少し広めに */
+        label {
+            display: inline-block;
+            /* ラベルと必須マークを横並びにするため */
+            margin-bottom: 8px;
+            /* 少し広めに */
+            font-weight: bold;
+            color: #334155;
+            /* 少し濃いグレー */
+            font-size: 0.9em;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="tel"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            /* 少し角丸に */
+            box-sizing: border-box;
+            font-size: 16px;
+            font-family: 'Noto Sans JP', sans-serif;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="tel"]:focus,
+        select:focus,
+        textarea:focus {
+            border-color: #EE6D00;
+            /* フォーカス色 */
+            box-shadow: 0 0 0 3px rgba(238, 109, 0, 0.1);
+            outline: none;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* 必須・任意ラベル */
+        .label-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            font-size: 0.75em;
+            font-weight: bold;
+            color: white;
+            border-radius: 4px;
+            margin-left: 8px;
+            vertical-align: middle;
+            /* ラベルテキストと高さを合わせる */
+        }
+
+        .required-tag {
+            background-color: #E6204D;
+        }
+
+        /* 必須の色 */
+        .optional-tag {
+            background-color: #F1F7DA;
+        }
+
+        /* 任意の色 */
+
+        /* 姓名入力欄 */
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        @media (min-width: 500px) {
+            .input-row {
+                grid-template-columns: 1fr 1fr;
+                gap: 15px;
+            }
+        }
+
+        /* 電話番号入力欄 */
+        .tel-group {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .tel-group input {
+            width: calc(33.33% - 10px);
+            text-align: center;
+        }
+
+        /* 幅を調整 */
+        .tel-group span {
+            color: #555;
+        }
+
+        /* セレクトボックスの矢印（退会フォームから流用） */
+        select {
+            appearance: none;
+            background-color: white;
+            background-image: url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2012%2012%22%3E%3Cpath%20fill%3D%22%23334155%22%20d%3D%22M10.293%203.293L6%207.586%201.707%203.293A1%201%200%2000.293%204.707l5%205a1%201%200%20001.414%200l5-5a1%201%200%2000-1.414-1.414z%22%2F%3E%3C%2Fsvg%3E');
+            background-repeat: no-repeat;
+            background-position: right 0.7rem center;
+            background-size: 1.2em;
+            padding-right: 2.5rem;
+        }
+
+        select:invalid {
+            color: #aaa;
+        }
+
+        /* 未選択時の色 */
+        select option {
+            color: #333;
+        }
+
+        /* 選択肢の色 */
+
+        /* ボタン */
+        button {
+            background-color: #0D3D1C;
+            /* メインカラー */
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: background-color 0.3s, box-shadow 0.3s;
+            display: block;
+            width: 100%;
+            margin-top: 10px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        button:hover {
+            background-color: #004C26;
+            /* 少し濃く */
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        button:disabled {
+            /* 無効状態 */
+            background-color: #ccc;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .button-group {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            gap: 15px;
+        }
+
+        /* gapを追加 */
+        .button-group button {
+            width: 48%;
+        }
+
+        .button-secondary {
+            /* 戻るボタンなど */
+            background-color: #6c757d;
+            /* グレー系 */
+        }
+
+        .button-secondary:hover {
+            background-color: #5a6268;
+        }
+
+        /* 時間割表 */
+        .timetable {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        .timetable th,
+        .timetable td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: center;
+            font-size: 0.8em;
+        }
+
+        .timetable th {
+            background-color: #f8f9fa;
+        }
+
+        .time-slot {
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .time-slot.selected {
+            background-color: #ABCD03;
+            /* 選択時の背景色 */
+            color: #0D3D1C;
+            /* 選択時の文字色 */
+            font-weight: bold;
+        }
+
+        /* 選択時の色 */
+        .time-slot.disabled {
+            background-color: #eee;
+            cursor: not-allowed;
+            color: #aaa;
+        }
+
+        /* 選択不可 */
+
+        /* サインパッド */
+        #signature-pad {
+            /* width, height はJSで制御するためCSSでの固定値は削除推奨だが、念のため100%に */
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        #clear-signature-button {
+            background-color: #6c757d;
+        }
+
+        #clear-signature-button:hover {
+            background-color: #5a6268;
+        }
+
+        /* --- 確認画面 --- */
+        .summary-section {
+            margin-bottom: 25px;
+            /* セクション間の余白 */
+        }
+
+        .summary-section h3 {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            color: #0D3D1C;
+            font-size: 1.05em;
+            border-bottom: 2px solid #ABCD03;
+            padding-bottom: 5px;
+            gap: 8px;
+        }
+
+        .summary-table {
+            /* 確認項目テーブル */
+            width: 100%;
+            border-collapse: collapse;
+            /* 線を重ねる */
+            margin-bottom: 10px;
+            /* テーブル下の余白 */
+        }
+
+        .summary-table td {
+            padding: 8px 0;
+            /* 上下パディング */
+            vertical-align: top;
+            /* 上揃え */
+            font-size: 0.95em;
+        }
+
+        .summary-table td.label-cell {
+            /* 項目名セル */
+            width: 150px;
+            /* 項目名の幅を固定 (調整可) */
+            font-weight: bold;
+            color: #555;
+            text-align: right;
+            /* 右揃え */
+            padding-right: 15px;
+            /* 線との間に余白 */
+            border-right: 1px solid #eee;
+            /* 縦線 */
+        }
+
+        .summary-table td.value-cell {
+            /* 内容セル */
+            padding-left: 15px;
+            /* 線との間に余白 */
+            word-break: break-all;
+            /* 長い場合に折り返す */
+        }
+
+        /* 通塾時間の個別スタイル */
+        .summary-table td.value-cell .time-entry {
+            margin-bottom: 3px;
+        }
+
+        /* 署名画像 */
+        .summary-table td.value-cell img {
+            display: block;
+            /* 画像の回り込みを防ぐ */
+            max-width: 150px;
+            height: auto;
+            border: 1px solid #eee;
+            margin-top: 5px;
+        }
+
+        /* 編集ボタン */
+        .edit-button {
+            font-size: 11px;
+            cursor: pointer;
+            color: #EE6D00;
+            text-decoration: none;
+            background: none;
+            border: 1px solid #EE6D00;
+            border-radius: 4px;
+            padding: 2px 8px;
+            margin: 0;
+            transition: color 0.2s, background-color 0.2s;
+            white-space: nowrap;
+            width: auto;
+            display: inline-block;
+        }
+
+        .edit-button:hover {
+            color: white;
+            /* ホバー時の文字色 */
+            background-color: #EE6D00;
+            /* ホバー時の背景色 */
+            text-decoration: none;
+        }
+
+        /* 送信中・エラー・完了画面 */
+        .loading-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(255, 255, 255, 0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+        }
+
+        .loading-content {
+            text-align: center;
+            padding: 0 1rem;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 3rem;
+            height: 3rem;
+            border: 4px solid #FFC697;
+            border-top-color: #EE6D00;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 1rem;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loading-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 0.5rem;
+        }
+
+        @media (min-width: 640px) {
+            .loading-title {
+                font-size: 1.5rem;
+            }
+        }
+
+        .loading-text {
+            color: #64748b;
+            font-size: 0.875rem;
+        }
+
+        @media (min-width: 640px) {
+            .loading-text {
+                font-size: 1rem;
+            }
+        }
+
+        .error-message {
+            text-align: center;
+            color: #E6204D;
+            margin: 1rem 0;
+            font-size: 0.9em;
+            display: none;
+            background-color: #fde8e8;
+            padding: 10px;
+            border-radius: 4px;
+            border: 1px solid #E6204D;
+        }
+
+        .completion-icon {
+            /* 完了画面用アイコン */
+            height: 3.5rem;
+            width: 3.5rem;
+            background-color: #dcfce7;
+            border-radius: 50%;
+            margin: 0 auto 1.5rem auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .completion-icon svg {
+            height: 2rem;
+            width: 2rem;
+            color: #16a34a;
+        }
+
+        /* アニメーション */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* --- ロゴコンテナ --- */
+        .logo-container {
+            text-align: center;
+            /* ロゴを中央揃え */
+            margin-bottom: 20px;
+            /* 下にスペース */
+            padding-top: 20px;
+            /* 上部に少し余白 */
+        }
+
+        .company-logo {
+            max-width: 250px;
+            /* 最大幅を指定（必要に応じて調整） */
+            height: auto;
+            /* 高さは自動調整 */
+            display: block;
+            /* 中央寄せのためにブロック要素に */
+            margin: 0 auto;
+            /* 中央寄せ */
+        }
+
+        /* レスポンシブ対応: スマートフォンでのロゴサイズ調整 */
+        @media (max-width: 768px) {
+            .company-logo {
+                max-width: 180px;
+                /* スマホでは少し小さめに */
+            }
+        }
+
+        /* --- 個人情報保護方針ボックス --- */
+        .privacy-policy-box {
+            border: 1px solid #ccc;
+            padding: 15px;
+            height: 200px;
+            /* 高さを固定 */
+            overflow-y: scroll;
+            /* 縦スクロール */
+            background-color: #f9f9f9;
+            margin-bottom: 15px;
+            font-size: 0.85em;
+            color: #000000;
+            line-height: 1.6;
+            border-radius: 4px;
+        }
+
+        .privacy-check-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            color: #0D3D1C;
+            /* ←★ここで文字色を変更します */
+        }
+
+        .privacy-check-label input {
+            width: auto;
+            margin-right: 10px;
+            transform: scale(1.5);
+            /* チェックボックスを1.5倍に大きくして押しやすく */
+            accent-color: #E6204D;
+            /* ←★ここでチェック時の色を変更します */
+            cursor: pointer;
+        }
+
+        /* 汎用クラス */
+        .hidden {
+            display: none !important;
+        }
+
+        /* 時間割表の選択状態 */
+        .time-slot.selected {
+            background-color: #ABCD03;
+            /* 選択時の背景色 */
+            color: #0D3D1C;
+            /* 選択時の文字色 */
+            font-weight: bold;
+        }
+
+        .timetable caption {
+            /* 表のタイトル（曜日） */
+            font-weight: bold;
+            padding: 5px;
+            caption-side: top;
+            /* タイトルを上に表示 */
+            text-align: center;
+            color: #333;
+            margin-top: 15px;
+            /* 上の表との間隔 */
+        }
+
+        /* --- プログレスバー --- */
+        .progress-bar-container {
+            display: none;
+            /* ← 初期状態は非表示にする */
+            /* display: flex; を削除または上書き */
+            /* ... 他のスタイル (width, background-color など) はそのまま ... */
+            margin-bottom: 30px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            /* ... */
+        }
+
+        .progress-step {
+            flex: 1;
+            /* 均等割り付け */
+            padding: 10px 5px;
+            /* 上下のパディング */
+            text-align: center;
+            font-size: 0.8em;
+            /* 文字を少し小さく */
+            font-weight: bold;
+            color: #6c757d;
+            /* 通常時の文字色 (グレー) */
+            background-color: #f8f9fa;
+            /* 通常時の背景色 (薄いグレー) */
+            border-right: 1px solid #e9ecef;
+            /* 区切り線 */
+            position: relative;
+            /* 斜め線のため */
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .progress-step:last-child {
+            border-right: none;
+            /* 最後の区切り線は不要 */
+        }
+
+        /* 画像のような斜め区切り (疑似要素で作成) */
+        .progress-step::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            right: -10px;
+            /* 斜め線の幅の半分 */
+            width: 0;
+            height: 0;
+            border-style: solid;
+            border-width: 20px 0 20px 10px;
+            /* 上下高さ, 左幅 (調整可) */
+            border-color: transparent transparent transparent white;
+            /* 左側だけ白 */
+            z-index: 1;
+            /* 区切り線より手前 */
+        }
+
+        .progress-step:last-child::after {
+            display: none;
+            /* 最後の要素には不要 */
+        }
+
+        /* 現在のステップのスタイル */
+        .progress-step.current {
+            background-color: #0D3D1C;
+            /* メインカラー */
+            color: white;
+        }
+
+        /* 現在のステップの斜め区切りの色 */
+        .progress-step.current::after {
+            border-color: transparent transparent transparent #0D3D1C;
+            /* 左側をメインカラーに */
+        }
+
+        /* ステップ内のサブテキスト (例: お子様情報) */
+        .progress-step span {
+            display: block;
+            /* 改行させる */
+            font-size: 0.85em;
+            /* さらに小さく */
+            font-weight: normal;
+            margin-top: 2px;
+            color: inherit;
+            /* 親要素の色を継承 */
+            opacity: 0.8;
+            /* 少し薄く */
+        }
+
+        /* 完了したステップのスタイル */
+        .progress-step.completed {
+            background-color: #F1F7DA;
+            /* メインカラーの薄い色 (調整可) */
+            color: #0D3D1C;
+            /* メインカラー */
+        }
+
+        /* 完了ステップの斜め区切りの色 */
+        .progress-step.completed::after {
+            border-color: transparent transparent transparent #F1F7DA;
+            /* 左側を薄い色に */
+        }
+
+        /* 現在のステップは完了色より優先する */
+        .progress-step.current {
+            background-color: #0D3D1C;
+            /* メインカラー */
+            color: white;
+            z-index: 2;
+            /* 完了ステップの斜め線より手前に */
+        }
+
+        .progress-step.current::after {
+            border-color: transparent transparent transparent #0D3D1C;
+            z-index: 2;
+        }
+
+        @media (max-width: 600px) {
+
+            /* スマホ表示用 */
+            .progress-step {
+                font-size: 0.7em;
+                padding: 8px 3px;
+            }
+
+            .progress-step span {
+                display: none;
+            }
+
+            /* スマホではサブテキスト非表示 */
+            .progress-step::after {
+                border-width: 18px 0 18px 8px;
+                right: -8px;
+            }
+        }
+
+        /* --- コース選択画面の追加スタイル --- */
+        #course-subjects-checkboxes {
+            /* 科目チェックボックスコンテナ */
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            /* 自動で列数を調整 */
+            gap: 10px;
+            /* チェックボックス間の隙間 */
+            margin-top: 5px;
+        }
+
+        #course-subjects-checkboxes label {
+            font-weight: normal;
+            /* ラベルの太字を解除 */
+            display: block;
+            /* 縦並びにするため */
+        }
+
+        .subject-table {
+            /* 高校生用 科目選択テーブル */
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 0.9em;
+            /* 少し文字を小さく */
+        }
+
+        .subject-table th,
+        .subject-table td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: center;
+            vertical-align: top;
+            /* セル内は上揃え */
+        }
+
+        .subject-table th {
+            background-color: #f8f9fa;
+        }
+
+        .subject-cell {
+            /* 科目選択セル */
+            cursor: pointer;
+            transition: background-color 0.2s;
+            padding: 10px 5px;
+            /* セル内を少し広げる */
+            line-height: 1.4;
+        }
+
+        .subject-cell:hover {
+            background-color: #f0f0f0;
+            /* ホバー色 */
+        }
+
+        .subject-cell.selected {
+            /* 選択時のスタイル */
+            background-color: #ABCD03;
+            /* 時間割と同じ */
+            color: #0D3D1C;
+            font-weight: bold;
+        }
+
+        /* --- 時間割テーブルのスクロールコンテナ --- */
+        .timetable-container {
+            overflow-x: auto;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            /* 影（マスク）の行を削除 */
+
+            /* スクロールバーのスタイル調整 (変更なし) */
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: thin;
+            scrollbar-color: #ABCD03 #eee;
+        }
+
+        /* Chrome/Safari/Edge スクロールバー */
+        .timetable-container::-webkit-scrollbar {
+            height: 8px;
+            /* スクロールバーの高さ */
+        }
+
+        .timetable-container::-webkit-scrollbar-track {
+            background: #eee;
+            /* トラックの色 */
+            border-radius: 4px;
+            /* 角丸 */
+        }
+
+        .timetable-container::-webkit-scrollbar-thumb {
+            background: #ABCD03;
+            /* つまみの色 */
+            border-radius: 4px;
+            /* 角丸 */
+        }
+
+        .timetable-container::-webkit-scrollbar-thumb:hover {
+            background: #8FA902;
+            /* ホバー時のつまみの色 (少し濃く) */
+        }
+
+        /* --- reCAPTCHA ポップアップ用スタイル --- */
+        .recaptcha-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(15, 23, 42, 0.7);
+            display: none;
+            /* ← これで初期状態は非表示になります */
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 50;
+        }
+
+        .recaptcha-modal {
+            background-color: white;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            text-align: center;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            max-width: 28rem;
+            width: 100%;
+        }
+
+        @media (min-width: 640px) {
+            .recaptcha-modal {
+                padding: 2rem;
+            }
+        }
+
+        .recaptcha-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 0.5rem;
+        }
+
+        @media (min-width: 640px) {
+            .recaptcha-title {
+                font-size: 1.5rem;
+            }
+        }
+
+        .recaptcha-text {
+            color: #64748b;
+            font-size: 0.875rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (min-width: 640px) {
+            .recaptcha-text {
+                font-size: 1rem;
+            }
+        }
+
+        .recaptcha-widget-container {
+            display: flex;
+            justify-content: center;
+        }
+
+        #recaptcha-widget>div {
+            transform: scale(0.9);
+            transform-origin: center;
+        }
+
+        @media (max-width: 380px) {
+            #recaptcha-widget>div {
+                transform: scale(0.77);
+            }
+        }
+
+        .recaptcha-error {
+            color: #ef4444;
+            /* エラー時の文字色 (退会フォームのスタイルに合わせる場合は #ef4444) */
+            margin-top: 1rem;
+            font-size: 0.875rem;
+            display: none;
+        }
+
+        /* --- 署名用ポップアップモーダル --- */
+        .signature-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 100;
+            display: none;
+            /* 初期状態は非表示 */
+            align-items: center;
+            justify-content: center;
+        }
+
+        .signature-modal-content {
+            background-color: white;
+            width: 95%;
+            max-width: 700px;
+            height: 40vh;
+            min-height: 300px;
+            border-radius: 8px;
+            padding: 5px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .signature-header {
+            text-align: center;
+            font-weight: bold;
+            padding-bottom: 10px;
+            color: #333;
+        }
+
+        .signature-canvas-wrapper {
+            flex: 1;
+            /* 残りの高さを全て使う */
+            border: 2px dashed #ccc;
+            background-color: #fff;
+            position: relative;
+            width: 100%;
+            overflow: hidden;
+            /* スマホ対策：キャンバス内のスクロール・ズームを無効化 */
+            touch-action: none;
+        }
+
+        #signature-pad {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .signature-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            gap: 10px;
+        }
+
+        /* プレビュー画像用 */
+        #signature-preview {
+            max-width: 100%;
+            max-height: 150px;
+            border: 1px solid #ccc;
+            margin-top: 10px;
+            display: none;
+        }
+
+        /* ▼▼▼ 規約・署名画面のデザイン修正（ここを上書き） ▼▼▼ */
+
+        /* 1. 規約画面のすべてのラベル文字色を「濃い緑」に統一 */
+        #step-agreement label {
+            color: #000000;
+            /* ←ここで文字色を指定 */
+        }
+
+        /* 2. チェックボックスの行を「中央揃え」にする */
+        /* （form-group内の2番目のlabel要素＝チェックボックスの行を対象） */
+        #step-agreement .form-group label:nth-of-type(2) {
+            justify-content: center;
+            /* 中央揃え */
+        }
+
+        /* 3. チェックボックス本体のデザイン */
+        #agreement-check {
+            accent-color: #E6204D;
+            /* チェックした時の色（赤） */
+            transform: scale(1.4);
+            /* サイズを1.5倍に */
+            margin-right: 8px;
+        }
+
+        /* 4. 同意文の文字（太字・サイズ調整） */
+        #agreement-check+span {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        /* 2. 通塾科目（小・中学生）の設定 */
+        /* チェックボックス本体 */
+        #course-subjects-checkboxes input[type="checkbox"] {
+            accent-color: #ABCD03;
+            /* チェックした時の色（濃い緑） */
+            transform: scale(1.4);
+            /* サイズを1.3倍に */
+            margin-right: 5px;
+        }
+
+        /* 科目名の文字 */
+        #course-subjects-checkboxes label {
+            color: #333333;
+            /* 文字の色（濃いグレー） */
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+    </style>
+    <script src="https://yubinbango.github.io/yubinbango/yubinbango.js" charset="UTF-8"></script>
+</head>
+
+<body>
+    <div class="logo-container">
+        <img src="logohn.png" alt="ロゴ" class="company-logo">
+    </div>
+    <div class="container">
+        <div class="progress-bar-container">
+            <div class="progress-step" id="progress-step-child">入力1<span>お子様情報</span></div>
+            <div class="progress-step" id="progress-step-parent">入力2<span>保護者様情報</span></div>
+            <div class="progress-step" id="progress-step-course">入力3<span>コース・時間</span></div>
+            <div class="progress-step" id="progress-step-video">ご案内<span>規約動画</span></div>
+            <div class="progress-step" id="progress-step-agreement">ご署名<span>同意・署名</span></div>
+            <div class="progress-step" id="progress-step-summary">ご確認<span>入力内容確認</span></div>
+            <div class="progress-step" id="progress-step-completion">完了<span>お申し込み完了</span></div>
+        </div>
+
+
+        <div id="step-start" class="form-step active">
+            <h1>入会お申し込み</h1>
+            <p style="text-align: center; margin-bottom: 20px;">
+                以下の「個人情報の取り扱いについて」をご確認の上、<br>
+                同意いただける場合はチェックを入れてください。
+            </p>
+
+            <div class="privacy-policy-box">
+                <strong>個人情報の取り扱いについて</strong><br><br>
+                個別指導キャンパス（以下「当塾」といいます）は、入塾申し込みにあたりご提供いただく個人情報（生徒様および保護者様の氏名、住所、電話番号、学校名、成績情報等）について、以下の通り適切に取り扱います。<br><br>
+
+                <strong>1. 個人情報の利用目的</strong><br>
+                当塾は、ご提供いただいた個人情報を以下の目的で利用いたします。<br>
+                (1) 生徒様の学習指導、進路指導、学習状況の管理のため<br>
+                (2) 授業スケジュール、休講等の連絡、安全管理（入退室管理等）のため<br>
+                (3) 授業料、テキスト代等の請求および入金管理のため<br>
+                (4) 当塾が実施する講習、テスト、イベント等のご案内のため<br>
+                (5) 模擬試験の申し込み、および成績処理のため<br><br>
+
+                <strong>2. 個人情報の第三者提供</strong><br>
+                当塾は、法令に基づく場合を除き、あらかじめご本人の同意を得ることなく個人情報を第三者に提供することはありません。<br>
+                ただし、模擬試験を受験される場合、当該模擬試験実施機関に対し、受験に必要な範囲で情報（氏名、学年、志望校等）を提供することがあります。<br><br>
+
+                <strong>3. 個人情報の委託</strong><br>
+                当塾は、業務を円滑に進めるため、個人情報の取り扱いの一部（システム管理、教材配送等）を外部に委託する場合があります。その際は、委託先に対して必要かつ適切な監督を行います。<br><br>
+
+                <strong>4. 個人情報の開示・訂正・削除等</strong><br>
+                ご提供いただいた個人情報について、開示、訂正、削除等を希望される場合は、以下の窓口までご連絡ください。ご本人であることを確認の上、速やかに対応いたします。
+            </div>
+
+            <label class="privacy-check-label">
+                <input type="checkbox" id="start-privacy-check">
+                個人情報の取り扱いに同意する
+            </label>
+
+            <button type="button" id="start-submit-button" onclick="nextStep('step-child')" disabled>申し込みを開始する</button>
+        </div>
+
+        <div id="step-child" class="form-step">
+            <h2>お子様情報</h2>
+            <p style="text-align: center; color: #555; margin-bottom: 20px;">ご通塾されるお子様の情報をご入力ください</p>
+            <div class="form-group input-row">
+                <div>
+                    <label for="child-sei">姓 <span class="label-tag required-tag">必須</span></label>
+                    <input type="text" id="child-sei" name="child-sei" required placeholder="山田">
+                </div>
+                <div>
+                    <label for="child-mei">名 <span class="label-tag required-tag">必須</span></label>
+                    <input type="text" id="child-mei" name="child-mei" required placeholder="太郎">
+                </div>
+            </div>
+            <div class="form-group input-row">
+                <div>
+                    <label for="child-furigana-sei">フリガナ(姓) <span class="label-tag required-tag">必須</span></label>
+                    <input type="text" id="child-furigana-sei" name="child-furigana-sei" required
+                        placeholder="ﾔﾏﾀﾞ (半角ｶﾅ)">
+                </div>
+                <div>
+                    <label for="child-furigana-mei">フリガナ(名) <span class="label-tag required-tag">必須</span></label>
+                    <input type="text" id="child-furigana-mei" name="child-furigana-mei" required
+                        placeholder="ﾀﾛｳ (半角ｶﾅ)">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="child-grade">学年 <span class="label-tag required-tag">必須</span></label>
+                <select id="child-grade" name="child-grade" required>
+                    <option value="">選択してください</option>
+                    <option value="小1">小1</option>
+                    <option value="小2">小2</option>
+                    <option value="小3">小3</option>
+                    <option value="小4">小4</option>
+                    <option value="小5">小5</option>
+                    <option value="小6">小6</option>
+                    <option value="中1">中1</option>
+                    <option value="中2">中2</option>
+                    <option value="中3">中3</option>
+                    <option value="高1">高1</option>
+                    <option value="高2">高2</option>
+                    <option value="高3">高3</option>
+                    <option value="高卒生">高卒生</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>性別 <span class="label-tag required-tag">必須</span></label>
+                <div style="display: flex; gap: 20px;">
+                    <label style="font-weight: normal;"><input type="radio" name="child-gender" value="男" required>
+                        男</label>
+                    <label style="font-weight: normal;"><input type="radio" name="child-gender" value="女" required>
+                        女</label>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="child-school">学校名 <span class="label-tag required-tag">必須</span></label> <input type="text"
+                    id="child-school" name="child-school" required placeholder="〇〇中学校">
+            </div>
+            <div class="button-group">
+                <button type="button" class="button-secondary" onclick="prevStep('step-start')">戻る</button> <button
+                    type="button" onclick="nextStep('step-parent')">次へ</button>
+            </div>
+        </div>
+
+        <div id="step-parent" class="form-step">
+            <h2>保護者様情報</h2>
+            <p style="text-align: center; color: #555; margin-bottom: 20px;">保護者様の情報をご入力ください</p>
+
+            <form class="h-adr">
+                <input type="hidden" class="p-country-name" value="Japan">
+
+                <div class="form-group input-row">
+                    <div>
+                        <label for="parent-sei">姓 <span class="label-tag required-tag">必須</span></label>
+                        <input type="text" id="parent-sei" name="parent-sei" required placeholder="山田">
+                    </div>
+                    <div>
+                        <label for="parent-mei">名 <span class="label-tag required-tag">必須</span></label>
+                        <input type="text" id="parent-mei" name="parent-mei" required placeholder="太郎">
+                    </div>
+                </div>
+
+                <div class="form-group input-row">
+                    <div>
+                        <label for="parent-furigana-sei">フリガナ(姓) <span class="label-tag required-tag">必須</span></label>
+                        <input type="text" id="parent-furigana-sei" name="parent-furigana-sei" required
+                            placeholder="ﾔﾏﾀﾞ (半角ｶﾅ)">
+                    </div>
+                    <div>
+                        <label for="parent-furigana-mei">フリガナ(名) <span class="label-tag required-tag">必須</span></label>
+                        <input type="text" id="parent-furigana-mei" name="parent-furigana-mei" required
+                            placeholder="ﾀﾛｳ (半角ｶﾅ)">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="postal-code">郵便番号 <span class="label-tag required-tag">必須</span> (ハイフンなし)</label>
+                    <input type="tel" id="postal-code" class="p-postal-code" size="8" maxlength="7" required
+                        placeholder="例: 1000001" inputmode="numeric" pattern="\d{7}">
+                </div>
+                <div class="form-group">
+                    <label for="address-pref">都道府県 <span class="label-tag required-tag">必須</span></label>
+                    <input type="text" id="address-pref" class="p-region" required>
+                </div>
+                <div class="form-group">
+                    <label for="address-city">市区町村番地 <span class="label-tag required-tag">必須</span></label>
+                    <input type="text" id="address-city" class="p-locality p-street-address p-extended-address" required
+                        placeholder="例: 千代田区千代田1-1">
+                </div>
+                <div class="form-group">
+                    <label for="address-bldg">建物名・部屋番号 <span class="label-tag optional-tag">任意</span></label>
+                    <input type="text" id="address-bldg" name="parent-address-bldg">
+                </div>
+                <div class="form-group">
+                    <label for="parent-tel1">電話番号 <span class="label-tag required-tag">必須</span></label>
+                    <div class="tel-group">
+                        <input type="tel" id="parent-tel1" name="parent-tel1" pattern="\d{2,5}" required
+                            title="市外局番など(2~5桁)" inputmode="numeric">
+                        <span>-</span>
+                        <input type="tel" id="parent-tel2" name="parent-tel2" pattern="\d{1,4}" required
+                            title="市内局番など(1~4桁)" inputmode="numeric">
+                        <span>-</span>
+                        <input type="tel" id="parent-tel3" name="parent-tel3" pattern="\d{4}" required title="加入者番号(4桁)"
+                            inputmode="numeric">
+                    </div>
+                </div>
+            </form>
+
+            <h3>お勤め先情報（任意）</h3>
+            <p style="font-size: 0.8em; color: #666; margin-bottom: 15px; margin-top: -10px;">※緊急時の連絡先などに使用します</p>
+            <div class="form-group">
+                <label for="work-name">お勤め先名称 <span class="label-tag optional-tag">任意</span></label>
+                <input type="text" id="work-name" name="work-name">
+            </div>
+            <div class="form-group">
+                <label for="work-address">お勤め先住所 <span class="label-tag optional-tag">任意</span></label>
+                <input type="text" id="work-address" name="work-address">
+            </div>
+            <div class="form-group">
+                <label for="work-tel">お勤め先電話番号 <span class="label-tag optional-tag">任意</span></label>
+                <input type="tel" id="work-tel" name="work-tel">
+            </div>
+
+            <div class="button-group">
+                <button type="button" class="button-secondary" onclick="prevStep('step-child')">戻る</button>
+                <button type="button" onclick="nextStep('step-course')">次へ</button>
+            </div>
+        </div>
+
+        <div id="step-course" class="form-step">
+            <h2>コース・時間選択</h2>
+
+            <div class="form-group">
+                <label for="course-plan">通塾プラン <span class="label-tag required-tag">必須</span></label>
+                <select id="course-plan" name="course-plan" required>
+                    <option value="">選択してください</option>
+                    <option value="標準プラン">標準プラン</option>
+                    <option value="充実プラン">充実プラン</option>
+                    <option value="シンプルプラン">シンプルプラン</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="course-freq">週回数<span class="label-tag required-tag">必須</span></label>
+                <p id="course-freq-note"
+                    style="font-size: 0.85em; color: #0D3D1C; margin-bottom: 8px; font-weight: bold;"></p>
+                <select id="course-freq" name="course-freq" required onchange="updateMaxSlots()">
+                    <option value="">先に学年を選択してください</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>通塾科目 <span class="label-tag required-tag">必須</span></label>
+
+                <div id="course-subjects-checkboxes" class="hidden">
+                </div>
+
+                <div id="course-subjects-table-hs" class="hidden">
+                    <table class="subject-table">
+                        <thead>
+                            <tr>
+                                <th>英語</th>
+                                <th>数学</th>
+                                <th>国語</th>
+                                <th>理科</th>
+                                <th>社会</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="subject-cell" data-subject="英文法">英文法</td>
+                                <td class="subject-cell" data-subject="数Ⅰ">数Ⅰ</td>
+                                <td class="subject-cell" data-subject="現代文">現代文</td>
+                                <td class="subject-cell" data-subject="物理基礎">物理基礎</td>
+                                <td class="subject-cell" data-subject="日本史A/B">日本史A/B</td>
+                            </tr>
+                            <tr>
+                                <td class="subject-cell" data-subject="英語長文">英語長文</td>
+                                <td class="subject-cell" data-subject="数A">数A</td>
+                                <td class="subject-cell" data-subject="古文">古文</td>
+                                <td class="subject-cell" data-subject="化学基礎">化学基礎</td>
+                                <td class="subject-cell" data-subject="世界史A/B">世界史A/B</td>
+                            </tr>
+                            <tr>
+                                <td class="subject-cell" data-subject="英語表現">英語表現<br>(英作文)</td>
+                                <td class="subject-cell" data-subject="数Ⅱ">数Ⅱ</td>
+                                <td class="subject-cell" data-subject="漢文">漢文</td>
+                                <td class="subject-cell" data-subject="生物基礎">生物基礎</td>
+                                <td class="subject-cell" data-subject="地理A/B">地理A/B</td>
+                            </tr>
+                            <tr>
+                                <td></td>
+                                <td class="subject-cell" data-subject="数B">数B</td>
+                                <td></td>
+                                <td class="subject-cell" data-subject="地学基礎">地学基礎</td>
+                                <td class="subject-cell" data-subject="現代社会">現代社会</td>
+                            </tr>
+                            <tr>
+                                <td></td>
+                                <td class="subject-cell" data-subject="数Ⅲ">数Ⅲ</td>
+                                <td></td>
+                                <td class="subject-cell" data-subject="物理">物理</td>
+                                <td class="subject-cell" data-subject="倫理">倫理</td>
+                            </tr>
+                            <tr>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td class="subject-cell" data-subject="化学">化学</td>
+                                <td class="subject-cell" data-subject="政治・経済">政治・経済</td>
+                            </tr>
+                            <tr>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td class="subject-cell" data-subject="生物">生物</td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td class="subject-cell" data-subject="地学">地学</td>
+                                <td></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div id="subjects-placeholder" style="color: #666; font-size: 0.9em;">お子様情報で学年を選択すると科目が表示されます。</div>
+            </div>
+
+            <div class="form-group">
+                <label>通塾時間 <span class="label-tag required-tag">必須</span></label>
+                <p style="font-size: 0.8em; color: #666; margin-bottom: 10px;">ご希望の時間帯をクリックして選択してください (選択上限: <span
+                        id="max-slots">0</span> コマ / 現在選択数: <span id="selected-slots-count">0</span>
+                    コマ)。<br>中高生は各時限の2コマ(80分)セットでの選択が必要です。</p>
+
+                <div id="timetable-container-hs" class="hidden">
+                    <p style="font-size:0.9em; font-weight:bold; color:#0D3D1C; margin-top:20px;">【中学生・高校生用】80分授業（2コマ連続）
+                    </p>
+
+                    <div class="timetable-container">
+                        <table class="timetable" id="timetable-weekday-hs">
+                            <caption>月曜日～金曜日</caption>
+                            <thead>
+                                <tr>
+                                    <th style="width:30%">時限</th>
+                                    <th>月</th>
+                                    <th>火</th>
+                                    <th>水</th>
+                                    <th>木</th>
+                                    <th>金</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>5限 (17:30~18:50)</td>
+                                    <td class="time-slot" data-day="Mon" data-time="5">○</td>
+                                    <td class="time-slot" data-day="Tue" data-time="5">○</td>
+                                    <td class="time-slot" data-day="Wed" data-time="5">○</td>
+                                    <td class="time-slot" data-day="Thu" data-time="5">○</td>
+                                    <td class="time-slot" data-day="Fri" data-time="5">○</td>
+                                </tr>
+                                <tr>
+                                    <td>6限 (19:00~20:20)</td>
+                                    <td class="time-slot" data-day="Mon" data-time="6">○</td>
+                                    <td class="time-slot" data-day="Tue" data-time="6">○</td>
+                                    <td class="time-slot" data-day="Wed" data-time="6">○</td>
+                                    <td class="time-slot" data-day="Thu" data-time="6">○</td>
+                                    <td class="time-slot" data-day="Fri" data-time="6">○</td>
+                                </tr>
+                                <tr>
+                                    <td>7限 (20:30~21:50)</td>
+                                    <td class="time-slot" data-day="Mon" data-time="7">○</td>
+                                    <td class="time-slot" data-day="Tue" data-time="7">○</td>
+                                    <td class="time-slot" data-day="Wed" data-time="7">○</td>
+                                    <td class="time-slot" data-day="Thu" data-time="7">○</td>
+                                    <td class="time-slot" data-day="Fri" data-time="7">○</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="timetable-container">
+                        <table class="timetable" id="timetable-saturday-hs">
+                            <caption>土曜日</caption>
+                            <thead>
+                                <tr>
+                                    <th style="width:30%">時限</th>
+                                    <th>選択</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>2限 (13:00~14:20)</td>
+                                    <td class="time-slot" data-day="Sat" data-time="2">13:00~14:20</td>
+                                </tr>
+                                <tr>
+                                    <td>3限 (14:30~15:50)</td>
+                                    <td class="time-slot" data-day="Sat" data-time="3">14:30~15:50</td>
+                                </tr>
+                                <tr>
+                                    <td>4限 (16:00~17:20)</td>
+                                    <td class="time-slot" data-day="Sat" data-time="4">16:00~17:20</td>
+                                </tr>
+                                <tr>
+                                    <td>5限 (17:30~18:50)</td>
+                                    <td class="time-slot" data-day="Sat" data-time="5">17:30~18:50</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="timetable-container-es">
+                    <div class="timetable-container">
+                        <table class="timetable" id="timetable-weekday">
+                            <caption>月曜日～金曜日</caption>
+                            <thead>
+                                <tr>
+                                    <th></th>
+                                    <th>月</th>
+                                    <th>火</th>
+                                    <th>水</th>
+                                    <th>木</th>
+                                    <th>金</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td rowspan="2">5限<br>(17:30<br>~18:50)</td>
+                                    <td class="time-slot" data-day="Mon" data-time="5-1">17:30~18:10</td>
+                                    <td class="time-slot" data-day="Tue" data-time="5-1">17:30~18:10</td>
+                                    <td class="time-slot" data-day="Wed" data-time="5-1">17:30~18:10</td>
+                                    <td class="time-slot" data-day="Thu" data-time="5-1">17:30~18:10</td>
+                                    <td class="time-slot" data-day="Fri" data-time="5-1">17:30~18:10</td>
+                                </tr>
+                                <tr>
+                                    <td class="time-slot" data-day="Mon" data-time="5-2">18:10~18:50</td>
+                                    <td class="time-slot" data-day="Tue" data-time="5-2">18:10~18:50</td>
+                                    <td class="time-slot" data-day="Wed" data-time="5-2">18:10~18:50</td>
+                                    <td class="time-slot" data-day="Thu" data-time="5-2">18:10~18:50</td>
+                                    <td class="time-slot" data-day="Fri" data-time="5-2">18:10~18:50</td>
+                                </tr>
+                                <tr>
+                                    <td colspan="6" style="height:10px; background:#f0f4f8; border:none;"></td>
+                                </tr>
+                                <tr>
+                                    <td rowspan="2">6限<br>(19:00<br>~20:20)</td>
+                                    <td class="time-slot" data-day="Mon" data-time="6-1">19:00~19:40</td>
+                                    <td class="time-slot" data-day="Tue" data-time="6-1">19:00~19:40</td>
+                                    <td class="time-slot" data-day="Wed" data-time="6-1">19:00~19:40</td>
+                                    <td class="time-slot" data-day="Thu" data-time="6-1">19:00~19:40</td>
+                                    <td class="time-slot" data-day="Fri" data-time="6-1">19:00~19:40</td>
+                                </tr>
+                                <tr>
+                                    <td class="time-slot" data-day="Mon" data-time="6-2">19:40~20:20</td>
+                                    <td class="time-slot" data-day="Tue" data-time="6-2">19:40~20:20</td>
+                                    <td class="time-slot" data-day="Wed" data-time="6-2">19:40~20:20</td>
+                                    <td class="time-slot" data-day="Thu" data-time="6-2">19:40~20:20</td>
+                                    <td class="time-slot" data-day="Fri" data-time="6-2">19:40~20:20</td>
+                                </tr>
+                                <tr>
+                                    <td colspan="6" style="height:10px; background:#f0f4f8; border:none;"></td>
+                                </tr>
+                                <tr>
+                                    <td rowspan="2">7限<br>(20:30<br>~21:50)</td>
+                                    <td class="time-slot" data-day="Mon" data-time="7-1">20:30~21:10</td>
+                                    <td class="time-slot" data-day="Tue" data-time="7-1">20:30~21:10</td>
+                                    <td class="time-slot" data-day="Wed" data-time="7-1">20:30~21:10</td>
+                                    <td class="time-slot" data-day="Thu" data-time="7-1">20:30~21:10</td>
+                                    <td class="time-slot" data-day="Fri" data-time="7-1">20:30~21:10</td>
+                                </tr>
+                                <tr>
+                                    <td class="time-slot" data-day="Mon" data-time="7-2">21:10~21:50</td>
+                                    <td class="time-slot" data-day="Tue" data-time="7-2">21:10~21:50</td>
+                                    <td class="time-slot" data-day="Wed" data-time="7-2">21:10~21:50</td>
+                                    <td class="time-slot" data-day="Thu" data-time="7-2">21:10~21:50</td>
+                                    <td class="time-slot" data-day="Fri" data-time="7-2">21:10~21:50</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="timetable-container">
+                        <table class="timetable" id="timetable-saturday">
+                            <caption>土曜日</caption>
+                            <thead>
+                                <tr>
+                                    <th>時限</th>
+                                    <th>時間</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td rowspan="2">2限<br>(13:00<br>~14:20)</td>
+                                    <td class="time-slot" data-day="Sat" data-time="Sat-2-1">13:00~13:40</td>
+                                </tr>
+                                <tr>
+                                    <td class="time-slot" data-day="Sat" data-time="Sat-2-2">13:40~14:20</td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" style="height:10px; background:#f0f4f8; border:none;"></td>
+                                </tr>
+                                <tr>
+                                    <td rowspan="2">3限<br>(14:30<br>~15:50)</td>
+                                    <td class="time-slot" data-day="Sat" data-time="Sat-3-1">14:30~15:10</td>
+                                </tr>
+                                <tr>
+                                    <td class="time-slot" data-day="Sat" data-time="Sat-3-2">15:10~15:50</td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" style="height:10px; background:#f0f4f8; border:none;"></td>
+                                </tr>
+                                <tr>
+                                    <td rowspan="2">4限<br>(16:00<br>~17:20)</td>
+                                    <td class="time-slot" data-day="Sat" data-time="Sat-4-1">16:00~16:40</td>
+                                </tr>
+                                <tr>
+                                    <td class="time-slot" data-day="Sat" data-time="Sat-4-2">16:40~17:20</td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" style="height:10px; background:#f0f4f8; border:none;"></td>
+                                </tr>
+                                <tr>
+                                    <td rowspan="2">5限<br>(17:30<br>~18:50)</td>
+                                    <td class="time-slot" data-day="Sat" data-time="Sat-5-1">17:30~18:10</td>
+                                </tr>
+                                <tr>
+                                    <td class="time-slot" data-day="Sat" data-time="Sat-5-2">18:10~18:50</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div id="timetable-error" class="error-message" style="margin-top: 10px;"></div>
+            </div>
+
+            <div class="button-group">
+                <button type="button" class="button-secondary" onclick="prevStep('step-parent')">戻る</button>
+                <button type="button" onclick="nextStep('step-video')">次へ</button>
+            </div>
+        </div>
+
+        <div id="step-video" class="form-step">
+            <h2>規約のご確認</h2>
+            <p style="margin-bottom: 15px;">以下の動画をご視聴ください。</p>
+            <div class="form-group" style="aspect-ratio: 16 / 9;">
+                <div id="youtube-player"></div>
+            </div>
+            <div class="button-group">
+                <button type="button" onclick="prevStep('step-course')">戻る</button>
+                <button type="button" onclick="nextStep('step-agreement')">視聴完了・次へ</button>
+            </div>
+        </div>
+
+        <div id="step-agreement" class="form-step">
+            <h2>規約への同意と署名 <span class="label-tag required-tag"
+                    style="font-size: 0.5em; vertical-align: middle;">必須</span></h2>
+
+            <div class="form-group">
+                <label style="display: block; text-align: center;">以下の内容をご確認の上、チェックを入れてください</label>
+
+                <div
+                    style="border: 1px solid #eee; padding: 15px; margin-bottom: 15px; max-height: 200px; overflow-y: auto;">
+                    <p>2（2）諸経費は6ヵ月ごと（3月〜8月分を2月にご請求・9月〜2月分(中3生のみ9月〜3月分)を<br>
+                        　　 8月にご請求の一括納入です。</p>
+                    <p>2（5）ご請求金額を3ヶ月以上滞納された場合は、お支払いしていただくまで休会になります。<br>
+                        　　 なお、各月のご請求金額間での流用充当はいたしません。</p>
+                    <p>2（6）授業を欠席された場合の返金対応等は行いません。</p>
+                    <p>3（3）次に該当する場合はお振替授業を実施しません。<br>
+                        　　（無断欠席・振替授業の振替・遊びに行く等の理由の欠席）</p>
+                    <p>6（2）卒塾を含む退会・休会は、退会・休会される月の<strong>前月10日までに教室にご連絡をお願いいたします。</strong></p>
+                    <p>6（3）授業を未受講の場合でも期日までに退会または休会の申し出がない場合は、授業料が発生いたします。</p>
+                    <p>6（4）<strong>退会・休会による授業料・諸経費・教材費・講習費等の返金は行いません。</strong></p>
+                </div>
+                <label style="display: flex; align-items: center; cursor: pointer;">
+                    <input type="checkbox" id="agreement-check" name="agreement-check" required
+                        onchange="checkAgreementStatus()">
+                    <span style="margin-left: 8px;">上記規約内容を確認し、同意します。</span>
+                </label>
+            </div>
+
+            <div class="form-group">
+                <label style="display: block; text-align: center;">署名</label>
+
+                <p style="font-size: 0.85em; color: #333; margin-bottom: 10px; line-height: 1.5; text-align: center;">
+                    費用（授業料・教材費・諸経費）および規約の内容に同意の上、<br>
+                    「署名する」ボタンを押し、ご契約者様（保護者様）のお名前でご署名ください。
+                </p>
+
+                <button type="button" onclick="openSignatureModal()" id="open-signature-button"
+                    style="background-color: #6c757d; margin-bottom: 10px;" disabled>
+                    署名する
+                </button>
+
+                <img id="signature-preview" alt="署名プレビュー"
+                    style="display:none; max-width: 100%; border: 1px solid #ccc; margin-top: 10px;">
+
+                <input type="hidden" id="signature-data" name="signature-data">
+            </div>
+            <div class="button-group">
+                <button type="button" onclick="prevStep('step-video')">戻る</button>
+                <button type="button" onclick="nextStep('step-summary')" id="agreement-next-button" disabled>次へ</button>
+            </div>
+        </div>
+
+        <div id="step-summary" class="form-step">
+            <h2>入力内容のご確認</h2>
+            <p style="margin-bottom: 20px;">以下の内容でお間違いありませんか？修正する場合は「編集」ボタンを押してください。</p>
+
+            <div id="summary-content">
+            </div>
+
+            <div class="button-group">
+                <button type="button" onclick="prevStep('step-agreement')">戻る</button>
+                <button type="button" onclick="submitForm()">この内容で申し込む</button>
+            </div>
+        </div>
+
+        <div id="step-completion" class="form-step">
+            <h2>お申し込み完了</h2>
+            <p style="text-align: center;">入会のお申し込み、誠にありがとうございました。</p>
+        </div>
+
+        <div id="loading-message" class="loading-overlay" style="display: none;">
+            <div class="loading-content">
+                <div class="spinner"></div>
+                <p class="loading-title">送信中です...</p>
+                <p class="loading-text">しばらくお待ちください</p>
+            </div>
+        </div>
+        <div id="server-error" class="error-message" style="display: none;"></div>
+
+    </div>
+
+    <div id="signature-modal" class="signature-modal-overlay">
+        <div class="signature-modal-content">
+            <div class="signature-header">枠内に大きく署名してください</div>
+            <div class="signature-canvas-wrapper" id="signature-wrapper">
+                <canvas id="signature-pad"></canvas>
+            </div>
+            <div class="signature-buttons">
+                <button type="button" onclick="closeSignatureModal()" class="button-secondary"
+                    style="margin-top:0;">キャンセル</button>
+                <button type="button" onclick="clearSignature()" class="button-secondary"
+                    style="background-color:#ff9800; margin-top:0;">クリア</button>
+                <button type="button" onclick="saveSignature()" style="margin-top:0;">確定</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="recaptcha-popup" class="recaptcha-overlay">
+        <div class="recaptcha-modal">
+            <h2 class="recaptcha-title">セキュリティ認証</h2>
+            <p class="recaptcha-text">安全のため、チェックをお願いします。</p>
+            <div class="recaptcha-widget-container">
+                <div id="recaptcha-widget"></div>
+            </div>
+            <div id="recaptcha-error" class="recaptcha-error">
+                「私はロボットではありません」にチェックを入れてください。
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.0.0/dist/signature_pad.umd.min.js"></script>
+    <script>
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCmFrGowuaFMWVz-y7prB57U_6bZYeSKQY",
+            authDomain: "taikai-form-db.firebaseapp.com",
+            projectId: "taikai-form-db",
+            storageBucket: "taikai-form-db.firebasestorage.app",
+            messagingSenderId: "583582548715",
+            appId: "1:583582548715:web:5aaf6585f48d903137f4ae"
+
+        };
+
+        const RECAPTCHA_SITE_KEY = "6LdnUvwrAAAAAKHHIPtPx7PPSrGTbrbdz0e2oBtu";
+
+        // --- グローバル変数 ---
+        let currentStep = 'step-start'; // 現在表示中のステップID
+        const formDataStore = {}; // 入力データを一時保存するオブジェクト
+        let signaturePad; // サインパッドのインスタンス
+        let selectedTimes = []; // 選択された時間割データを保存する配列
+        let selectedSubjects = [];
+
+        const subjectsCheckboxContainer = document.getElementById('course-subjects-checkboxes');
+        const subjectsTableContainerHS = document.getElementById('course-subjects-table-hs');
+        const subjectsPlaceholder = document.getElementById('subjects-placeholder');
+
+        // ▼▼▼ ここに以下の5行を追記 ▼▼▼
+        const form = document.getElementById('myForm');
+        const loadingMessage = document.getElementById('loading-message');
+        const recaptchaPopup = document.getElementById('recaptcha-popup');
+        const serverError = document.getElementById('server-error'); // ← エラーの原因
+        const formContainer = document.getElementById('form-container');
+        // ▲▲▲ ここまで追記 ▲▲▲
+        let recaptchaWidgetId = null; // ← ★★★ これを追記 ★★★
+
+        // --- 初期化処理 ---
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log("DOMContentLoaded event fired");
+
+            try {
+                firebase.initializeApp(firebaseConfig);
+                console.log("Firebase Initialized");
+            } catch (e) {
+                console.error("Firebase Initialization Error:", e);
+                showGlobalError("Firebaseの初期化に失敗しました。設定を確認してください。");
+                return; // 初期化失敗時は以降の処理を中断
+            }
+            const db = firebase.firestore();
+
+            // サインパッドの変数はグローバルで宣言済み (let signaturePad;)
+            // ここでの初期化処理は削除し、モーダルを開く時に初期化します。
+
+            // 時間割クリックイベントリスナーの設定
+            setupTimetableClickListeners();
+
+            // ★★★ Firebase連携時はここに初期データ読み込み処理を追加 ★★★
+            // loadInitialData();
+
+            // --- スタート画面の制御（修正版） ---
+            const startCheckbox = document.getElementById('start-privacy-check');
+            const startButton = document.getElementById('start-submit-button');
+
+            if (startCheckbox && startButton) {
+                // 1. 画面を開いた瞬間の状態をセット
+                startButton.disabled = !startCheckbox.checked;
+
+                // 2. チェックボックスが変更されたらボタンの状態を変える
+                startCheckbox.addEventListener('change', function () {
+                    startButton.disabled = !this.checked;
+                });
+            }
+
+            // 学年変更イベントリスナーの登録
+            const gradeSelect = document.getElementById('child-grade');
+            if (gradeSelect) {
+                gradeSelect.addEventListener('change', updateCourseOptions);
+            }
+        });
+
+        // 次のステップへ移動
+        function nextStep(nextStepId) {
+            console.log(`Trying to move from ${currentStep} to ${nextStepId}`);
+
+            // バリデーション実行
+            if (!validateStep(currentStep)) {
+                console.log("Validation failed for step:", currentStep);
+                return;
+            }
+
+            // ★ すべてのステップでデータを保存
+            saveStepData(currentStep);
+
+            // ▼▼▼ 修正箇所：ここを新しい関数名 updateCourseOptions に変更 ▼▼▼
+            // お子様情報入力完了時にコース選択肢（科目・回数・時間割）を更新
+            if (currentStep === 'step-child') {
+                updateCourseOptions();
+            }
+            // ▲▲▲ 修正ここまで ▲▲▲
+
+            goToStep(nextStepId);
+            window.scrollTo(0, 0);
+
+            if (nextStepId === 'step-summary') {
+                generateSummary();
+            }
+        }
+
+        // 前のステップへ移動
+        function prevStep(prevStepId) {
+            console.log(`Moving back from ${currentStep} to ${prevStepId}`);
+            saveStepData(currentStep);
+            goToStep(prevStepId);
+            window.scrollTo(0, 0);
+
+            // ▼▼▼ 修正箇所：ここも新しい関数名 updateCourseOptions に変更 ▼▼▼
+            // お子様情報画面に戻った場合もコース選択肢を更新（念のため）
+            if (prevStepId === 'step-child') {
+                updateCourseOptions();
+            }
+            // ▲▲▲ 修正ここまで ▲▲▲
+        }
+
+        // 指定したステップIDの要素を表示し、プログレスバーも更新する
+        function goToStep(stepId) {
+            console.log("Navigating to step:", stepId);
+
+            // ★★★ 安全対策：コース画面に入る時は必ずオプションを更新する ★★★
+            if (stepId === 'step-course') {
+                updateCourseOptions();
+            }
+
+            const progressBarContainer = document.querySelector('.progress-bar-container');
+            const currentElement = document.getElementById(currentStep);
+            const nextElement = document.getElementById(stepId);
+
+            // === プログレスバー表示制御 ===
+            if (stepId === 'step-start') {
+                if (progressBarContainer) progressBarContainer.style.display = 'none';
+            } else {
+                if (progressBarContainer) progressBarContainer.style.display = 'flex';
+            }
+            // ==========================
+
+            // === プログレスバーのハイライト更新 ===
+            const stepsOrder = ['step-child', 'step-parent', 'step-course', 'step-video', 'step-agreement', 'step-summary', 'step-completion'];
+            const nextIndex = stepsOrder.indexOf(stepId); // 次のステップのインデックス
+
+            document.querySelectorAll('.progress-step').forEach(el => {
+                el.classList.remove('current', 'completed'); // 一旦全クラス削除
+            });
+
+            if (nextIndex !== -1) { // step-start 以外の場合
+                stepsOrder.forEach((step, index) => {
+                    const progressElement = document.getElementById(`progress-${step}`);
+                    if (progressElement) {
+                        if (index < nextIndex) {
+                            progressElement.classList.add('completed'); // 過去のステップ
+                        } else if (index === nextIndex) {
+                            progressElement.classList.add('current'); // 現在のステップ
+                        }
+                    }
+                });
+            }
+            // ==========================
+
+
+            // 画面表示の切り替え
+            if (currentElement) currentElement.classList.remove('active');
+            if (nextElement) nextElement.classList.add('active');
+            else {
+                console.error(`Element with ID ${stepId} not found!`);
+                goToStep('step-start'); // Fallback
+                return;
+            }
+
+            currentStep = stepId;
+            console.log("Current step is now:", currentStep);
+        }
+
+
+        // 現在のステップの入力データを保存 (各ステップで明示的に取得 - 再修正版)
+        function saveStepData(stepId) {
+            const stepElement = document.getElementById(stepId);
+            if (!stepElement) {
+                console.error(`saveStepData: Element for step ${stepId} not found!`);
+                return; // 要素がなければ処理中断
+            }
+            console.log(`--- Saving data for step: ${stepId} ---`);
+
+            try { // エラーハンドリングを追加
+                if (stepId === 'step-child') {
+                    formDataStore['child-sei'] = document.getElementById('child-sei')?.value || '';
+                    formDataStore['child-mei'] = document.getElementById('child-mei')?.value || '';
+                    formDataStore['child-furigana-sei'] = document.getElementById('child-furigana-sei')?.value || '';
+                    formDataStore['child-furigana-mei'] = document.getElementById('child-furigana-mei')?.value || '';
+                    formDataStore['child-grade'] = document.getElementById('child-grade')?.value || '';
+                    const genderRadio = stepElement.querySelector('input[name="child-gender"]:checked');
+                    formDataStore['child-gender'] = genderRadio ? genderRadio.value : '';
+                    formDataStore['child-school'] = document.getElementById('child-school')?.value || '';
+                    console.log("Child data potentially saved.");
+                }
+                else if (stepId === 'step-parent') {
+                    formDataStore['parent-sei'] = document.getElementById('parent-sei')?.value || '';
+                    formDataStore['parent-mei'] = document.getElementById('parent-mei')?.value || '';
+                    formDataStore['parent-furigana-sei'] = document.getElementById('parent-furigana-sei')?.value || '';
+                    formDataStore['parent-furigana-mei'] = document.getElementById('parent-furigana-mei')?.value || '';
+                    formDataStore['postal-code'] = document.getElementById('postal-code')?.value || '';
+                    formDataStore['parent-address-pref'] = document.getElementById('address-pref')?.value || '';
+                    formDataStore['parent-address-city'] = document.getElementById('address-city')?.value || '';
+                    formDataStore['parent-address-bldg'] = document.getElementById('address-bldg')?.value || '';
+                    // 電話番号結合
+                    const tel1 = document.getElementById('parent-tel1')?.value || '';
+                    const tel2 = document.getElementById('parent-tel2')?.value || '';
+                    const tel3 = document.getElementById('parent-tel3')?.value || '';
+                    formDataStore['parent-tel'] = (tel1 && tel2 && tel3) ? `${tel1}-${tel2}-${tel3}` : '';
+                    // 勤務先
+                    formDataStore['work-name'] = document.getElementById('work-name')?.value || '';
+                    formDataStore['work-address'] = document.getElementById('work-address')?.value || '';
+                    formDataStore['work-tel'] = document.getElementById('work-tel')?.value || '';
+                    console.log("Parent data potentially saved.");
+                }
+                else if (stepId === 'step-course') {
+                    formDataStore['course-plan'] = document.getElementById('course-plan')?.value || '';
+                    formDataStore['course-freq'] = document.getElementById('course-freq')?.value || '';
+                    // 科目と時間はグローバル変数からコピー
+                    formDataStore['subjects'] = [...selectedSubjects];
+                    formDataStore['selectedTimes'] = [...selectedTimes];
+                    console.log("Course data potentially saved.");
+                }
+                else if (stepId === 'step-agreement') {
+                    formDataStore['agreement-check'] = document.getElementById('agreement-check')?.checked || false;
+                    if (signaturePad && !signaturePad.isEmpty()) {
+                        formDataStore['signature-data'] = signaturePad.toDataURL();
+                    } else {
+                        formDataStore['signature-data'] = null; // 空なら null
+                    }
+                    console.log("Agreement data potentially saved.");
+                }
+                // 他のステップがあればここに追加
+
+                console.log("Current formDataStore:", JSON.stringify(formDataStore, null, 2)); // 中身を詳しく表示
+            } catch (error) {
+                console.error(`Error saving data for step ${stepId}:`, error);
+            }
+        }
+
+        function validateStep(stepId) {
+            const stepElement = document.getElementById(stepId);
+            if (!stepElement) return true; // 要素がなければ検証スキップ
+            const inputs = stepElement.querySelectorAll('input[required], select[required], textarea[required]');
+            let isValid = true;
+            let firstInvalidInput = null; // 最初のエラー要素
+
+            inputs.forEach(input => {
+                let currentInputValid = true;
+                if (input.type === 'checkbox' && input.name === 'agreement-check') {
+                    currentInputValid = input.checked;
+                    if (!currentInputValid) alert('規約への同意が必要です。');
+                } else if (!input.value) { // テキスト、セレクトなど
+                    currentInputValid = false;
+                }
+                // ★★★ 他のバリデーション（電話番号形式、フリガナ形式など）はここに追加 ★★★
+
+                if (!currentInputValid && isValid) { // 最初の無効な入力要素を記録
+                    isValid = false;
+                    firstInvalidInput = input;
+                }
+            });
+
+            // コース選択のバリデーション
+            if (stepId === 'step-course') {
+                const freq = parseInt(document.getElementById('course-freq').value) || 0;
+                if (freq === 0) {
+                    alert('週回数を選択してください。');
+                    return false; // 週回数が未選択ならここで終了
+                }
+                if (selectedTimes.length === 0) {
+                    isValid = false;
+                    if (!firstInvalidInput) firstInvalidInput = document.querySelector('.timetable'); // エラー箇所をテーブルに
+                    alert('通塾時間を1コマ以上選択してください。');
+                } else if (selectedTimes.length !== freq) {
+                    isValid = false;
+                    if (!firstInvalidInput) firstInvalidInput = document.querySelector('.timetable');
+                    alert(`週回数（${freq}コマ）と選択したコマ数（${selectedTimes.length}コマ）が一致しません。`);
+                }
+
+            }
+
+            // サインのバリデーション
+            if (stepId === 'step-agreement') {
+                if (!document.getElementById('agreement-check').checked) {
+                    isValid = false; // 上でもチェックしてるが念のため
+                    if (!firstInvalidInput) firstInvalidInput = document.getElementById('agreement-check');
+                } else if (signaturePad && signaturePad.isEmpty()) {
+                    isValid = false;
+                    if (!firstInvalidInput) firstInvalidInput = document.getElementById('signature-pad');
+                    alert('署名が必要です。');
+                }
+            }
+
+            if (!isValid && firstInvalidInput) {
+                // 簡易的なアラートではなく、エラー箇所にフォーカスを当てるなど改善の余地あり
+                // alert('必須項目を入力または選択してください。');
+                firstInvalidInput.focus(); // 最初のエラー項目にフォーカス
+            }
+            return isValid;
+        }
+
+
+        // --- コース・時間選択関連 ---
+        function updateMaxSlots() {
+            const freqSelect = document.getElementById('course-freq');
+            const maxSlotsSpan = document.getElementById('max-slots');
+            const selectedCountSpan = document.getElementById('selected-slots-count');
+            const timetableError = document.getElementById('timetable-error');
+
+            const maxSlots = parseInt(freqSelect.value) || 0;
+            maxSlotsSpan.textContent = maxSlots;
+
+            // 週回数が変わったら選択状態をリセット
+            selectedTimes = [];
+            document.querySelectorAll('.time-slot.selected').forEach(el => el.classList.remove('selected'));
+            if (selectedCountSpan) selectedCountSpan.textContent = 0;
+            if (timetableError) timetableError.style.display = 'none'; // エラーメッセージもクリア
+            console.log("Max slots updated and selections reset.");
+        }
+
+        function setupTimetableClickListeners() {
+            // すべての時間割テーブルにイベントを設定（小学生用・中高生用とわず）
+            const tables = document.querySelectorAll('.timetable');
+
+            function handleTimetableClick(event) {
+                // クリックされたのが td.time-slot でなければ無視
+                if (!event.target.classList.contains('time-slot')) return;
+
+                const clickedSlot = event.target;
+                // ID生成（例：Mon-5-1 または Mon-5）
+                const slotId = `${clickedSlot.dataset.day}-${clickedSlot.dataset.time}`;
+
+                const freqSelect = document.getElementById('course-freq');
+                const maxSlots = parseInt(freqSelect.value) || 0;
+                const selectedCountSpan = document.getElementById('selected-slots-count');
+                const timetableError = document.getElementById('timetable-error');
+
+                if (!freqSelect.value) { // 値が空（未選択）の場合
+                    alert('先に週回数を選択してください。');
+                    return;
+                }
+
+                // 選択/選択解除
+                if (clickedSlot.classList.contains('selected')) {
+                    // 選択解除
+                    clickedSlot.classList.remove('selected');
+                    selectedTimes = selectedTimes.filter(item => item.id !== slotId);
+                } else {
+                    // 選択追加 - 上限チェック
+                    if (selectedTimes.length >= maxSlots) {
+                        // 小学生か中高生かでメッセージを少し変える（親切設計）
+                        const isHS = document.getElementById('timetable-container-hs').classList.contains('hidden') === false;
+                        const unit = isHS ? '枠（80分授業）' : 'コマ';
+                        alert(`選択できるのは${maxSlots}${unit}までです。`);
+                        return;
+                    }
+                    clickedSlot.classList.add('selected');
+
+                    // 表示用テキストの整形
+                    let timeLabel = clickedSlot.textContent;
+                    if (timeLabel === '○') { // 中高生用でテキストが入っていない場合
+                        // 行の左端のセル(th相当のtd)から時間を取得する簡易ロジック
+                        const row = clickedSlot.parentElement;
+                        const headerCell = row.cells[0]; // "5限 (17:30~18:50)" など
+                        timeLabel = headerCell.innerText.replace(/\n/g, '');
+                    }
+
+                    const slotInfo = {
+                        id: slotId,
+                        day: clickedSlot.dataset.day,
+                        timeLabel: timeLabel
+                    };
+                    // 重複がなければ追加
+                    if (!selectedTimes.some(item => item.id === slotId)) {
+                        selectedTimes.push(slotInfo);
+                    }
+                }
+
+                // 選択数を更新
+                if (selectedCountSpan) selectedCountSpan.textContent = selectedTimes.length;
+                if (timetableError) timetableError.style.display = 'none';
+                console.log("Selected times:", selectedTimes);
+            }
+
+            tables.forEach(table => {
+                table.removeEventListener('click', handleTimetableClick); // 重複防止
+                table.addEventListener('click', handleTimetableClick);
+            });
+            console.log("Timetable click listeners setup (updated).");
+        }
+
+
+        // --- 新・署名機能（ポップアップ版） ---
+
+        // キャンバスサイズを親要素に合わせる関数（スマホ描画範囲の修正）
+        function resizeCanvas() {
+            const canvas = document.getElementById('signature-pad');
+            const wrapper = document.getElementById('signature-wrapper');
+
+            if (!canvas || !wrapper) return;
+
+            // 親要素（点線枠）の正確なサイズを取得
+            const rect = wrapper.getBoundingClientRect();
+            const width = rect.width;
+            const height = rect.height;
+
+            // 高解像度ディスプレイ対応（Retinaなど）
+            const ratio = Math.max(window.devicePixelRatio || 1, 1);
+
+            // キャンバスの内部解像度をセット
+            canvas.width = width * ratio;
+            canvas.height = height * ratio;
+
+            // 描画コンテキストのスケールを調整
+            const ctx = canvas.getContext("2d");
+            ctx.scale(ratio, ratio);
+
+            // CSS上の表示サイズをセット（これがズレの原因になりやすいので正確に）
+            canvas.style.width = width + "px";
+            canvas.style.height = height + "px";
+
+            // ※リサイズすると内容が消えるため、本当はデータがあるなら再描画が必要ですが
+            //  今回は「開いた時」と「回転時」のクリアを許容する仕様とします
+            if (signaturePad) signaturePad.clear();
+        }
+
+        // モーダルを開く
+        function openSignatureModal() {
+            const modal = document.getElementById('signature-modal');
+            const canvas = document.getElementById('signature-pad');
+
+            modal.style.display = 'flex';
+
+            // 表示されてからサイズ計算を行う（display:noneだと計算できないため重要）
+            resizeCanvas();
+
+            // SignaturePadの初期化
+            if (!signaturePad) {
+                signaturePad = new SignaturePad(canvas, {
+                    backgroundColor: 'rgb(255, 255, 255)',
+                    penColor: 'rgb(0, 0, 0)',
+                    minWidth: 2,
+                    maxWidth: 4
+                });
+            } else {
+                signaturePad.clear();
+            }
+
+            window.addEventListener('resize', resizeCanvas);
+        }
+
+        // モーダルを閉じる
+        function closeSignatureModal() {
+            document.getElementById('signature-modal').style.display = 'none';
+            window.removeEventListener('resize', resizeCanvas);
+        }
+
+        // 署名をクリア
+        function clearSignature() {
+            if (signaturePad) {
+                signaturePad.clear();
+            }
+        }
+
+        // 署名を確定して保存
+        function saveSignature() {
+            if (!signaturePad || signaturePad.isEmpty()) {
+                alert("署名が入力されていません。");
+                return;
+            }
+
+            const dataUrl = signaturePad.toDataURL();
+
+            // 隠しフィールドに保存
+            document.getElementById('signature-data').value = dataUrl;
+            formDataStore['signature-data'] = dataUrl;
+
+            // プレビュー表示
+            const preview = document.getElementById('signature-preview');
+            preview.src = dataUrl;
+            preview.style.display = 'block';
+
+            // ボタンの色を変えて「署名済み」をアピール
+            const btn = document.getElementById('open-signature-button');
+            btn.textContent = "署名を書き直す";
+            btn.style.backgroundColor = "#EE6D00";
+
+            // 次へボタンを有効化（規約チェックも確認）
+            checkAgreementStatus();
+
+            closeSignatureModal();
+        }
+
+        // 規約チェックボックスと署名の状態を監視してボタンを制御
+        function checkAgreementStatus() {
+            const isChecked = document.getElementById('agreement-check').checked;
+            const signatureVal = document.getElementById('signature-data').value;
+            const hasSignature = signatureVal && signatureVal !== "";
+
+            const signButton = document.getElementById('open-signature-button');
+            const nextButton = document.getElementById('agreement-next-button');
+
+            // 1. チェックボックスの状態に合わせて「署名する」ボタンを制御
+            if (signButton) {
+                signButton.disabled = !isChecked; // チェックなし＝無効、チェックあり＝有効
+                // 色の制御（無効時はグレー、有効時は緑）
+                if (isChecked) {
+                    signButton.style.backgroundColor = "#EE6D00";
+                } else {
+                    signButton.style.backgroundColor = "#6c757d";
+                }
+            }
+
+            // 2. 両方完了している場合のみ「次へ」ボタンを有効化
+            if (isChecked && hasSignature) {
+                nextButton.disabled = false;
+            } else {
+                nextButton.disabled = true;
+            }
+        }
+
+        // 規約チェックボックスのイベントリスナー（HTML側で onchange="checkAgreementStatus()" に変更が必要）
+
+        // 確認画面の内容を生成 (formDataStore から読み込み)
+        function generateSummary() {
+            const summaryDiv = document.getElementById('summary-content');
+            if (!summaryDiv) {
+                console.error("Summary container not found!");
+                return;
+            }
+            summaryDiv.innerHTML = ''; // クリア
+            console.log("--- Generating summary from formDataStore ---:", JSON.stringify(formDataStore, null, 2)); //★ formDataStore の内容確認
+
+            // --- 各データを安全に取得するヘルパー関数 ---
+            const getVal = (key) => formDataStore[key] || ''; // キーが存在しなければ空文字を返す
+
+            // --- 時間割表示 ---
+            const dayMap = { Mon: "月", Tue: "火", Wed: "水", Thu: "木", Fri: "金", Sat: "土" };
+            let timesHtml = '<span>選択されていません</span>'; // デフォルト
+            try {
+                if (formDataStore['selectedTimes'] && Array.isArray(formDataStore['selectedTimes']) && formDataStore['selectedTimes'].length > 0) {
+                    timesHtml = '';
+                    const groupedTimes = formDataStore['selectedTimes'].reduce((acc, time) => {
+                        const day = time?.day ? (dayMap[time.day] || time.day) : '不明';
+                        const label = time?.timeLabel || '不明';
+                        if (!acc[day]) acc[day] = [];
+                        acc[day].push(label);
+                        return acc;
+                    }, {});
+                    const sortedDays = Object.keys(groupedTimes).sort((a, b) => ["月", "火", "水", "木", "金", "土"].indexOf(a) - ["月", "火", "水", "木", "金", "土"].indexOf(b));
+                    sortedDays.forEach(day => {
+                        groupedTimes[day].sort();
+                        timesHtml += `<div class="time-entry"><strong>${day}:</strong> ${groupedTimes[day].join(', ')}</div>`;
+                    });
+                }
+            } catch (e) {
+                console.error("Error processing selectedTimes:", e);
+                timesHtml = '<span style="color: red;">時間割データの表示中にエラーが発生しました</span>';
+            }
+
+
+            // --- 科目表示 ---
+            let subjectsHtml = '<span>選択されていません</span>'; // デフォルト
+            try {
+                if (formDataStore['subjects'] && Array.isArray(formDataStore['subjects']) && formDataStore['subjects'].length > 0) {
+                    subjectsHtml = formDataStore['subjects'].join(', ');
+                }
+            } catch (e) {
+                console.error("Error processing subjects:", e);
+                subjectsHtml = '<span style="color: red;">科目データの表示中にエラーが発生しました</span>';
+            }
+
+
+            // --- 同意・署名表示 ---
+            const agreementText = getVal('agreement-check') === true ? 'はい' : 'いいえ';
+            const signatureImage = getVal('signature-data') ? `<img src="${getVal('signature-data')}" alt="署名">` : '<span>未署名</span>';
+
+            // --- HTML生成 ---
+            summaryDiv.innerHTML += `
+               <div class="summary-section">
+                    <h3><span>お子様情報</span> <button class="edit-button" onclick="goToStep('step-child')">編集</button></h3>
+                    <table class="summary-table">
+                         <tr><td class="label-cell">お名前</td><td class="value-cell"><span>${getVal('child-sei')} ${getVal('child-mei')}</span></td></tr>
+                         <tr><td class="label-cell">フリガナ</td><td class="value-cell"><span>${getVal('child-furigana-sei')} ${getVal('child-furigana-mei')}</span></td></tr>
+                         <tr><td class="label-cell">性別</td><td class="value-cell"><span>${getVal('child-gender')}</span></td></tr>
+                         <tr><td class="label-cell">学年</td><td class="value-cell"><span>${getVal('child-grade')}</span></td></tr>
+                         <tr><td class="label-cell">学校名</td><td class="value-cell"><span>${getVal('child-school')}</span></td></tr>
+                    </table>
+               </div>
+               <div class="summary-section">
+                    <h3><span>保護者様情報</span> <button class="edit-button" onclick="goToStep('step-parent')">編集</button></h3>
+                    <table class="summary-table">
+                         <tr><td class="label-cell">お名前</td><td class="value-cell"><span>${getVal('parent-sei')} ${getVal('parent-mei')}</span></td></tr>
+                         <tr><td class="label-cell">フリガナ</td><td class="value-cell"><span>${getVal('parent-furigana-sei')} ${getVal('parent-furigana-mei')}</span></td></tr>
+                         <tr><td class="label-cell">郵便番号</td><td class="value-cell"><span>${getVal('postal-code')}</span></td></tr>
+                         <tr><td class="label-cell">住所</td><td class="value-cell"><span>${getVal('parent-address-pref')}${getVal('parent-address-city')}${getVal('parent-address-bldg')}</span></td></tr>
+                         <tr><td class="label-cell">電話番号</td><td class="value-cell"><span>${getVal('parent-tel')}</span></td></tr>
+                    </table>
+                    <h4 style="margin-top:15px; margin-bottom:10px; font-size: 1em; color: #333;">お勤め先</h4>
+                     <table class="summary-table">
+                         <tr><td class="label-cell">名称</td><td class="value-cell"><span>${getVal('work-name')}</span></td></tr>
+                         <tr><td class="label-cell">住所</td><td class="value-cell"><span>${getVal('work-address')}</span></td></tr>
+                         <tr><td class="label-cell">電話番号</td><td class="value-cell"><span>${getVal('work-tel')}</span></td></tr>
+                     </table>
+               </div>
+                <div class="summary-section">
+                    <h3><span>コース・時間</span> <button class="edit-button" onclick="goToStep('step-course')">編集</button></h3>
+                    <table class="summary-table">
+                         <tr><td class="label-cell">通塾プラン</td><td class="value-cell"><span>${getVal('course-plan')}</span></td></tr>
+                         <tr><td class="label-cell">通塾科目</td><td class="value-cell"><span>${subjectsHtml}</span></td></tr>
+                         <tr><td class="label-cell">週回数</td><td class="value-cell"><span>${getVal('course-freq') ? (getVal('child-grade').startsWith('小') ? `週${getVal('course-freq')}コマ` : `40分週${getVal('course-freq') * 2}回（80分授業 月${getVal('course-freq') * 4}回）`) : ''}</span></td></tr>
+                         <tr><td class="label-cell">通塾時間</td><td class="value-cell">${timesHtml}</td></tr>
+                     </table>
+               </div>
+                <div class="summary-section">
+                     <h3><span>規約同意・署名</span> <button class="edit-button" onclick="goToStep('step-agreement')">編集</button></h3>
+                     <table class="summary-table">
+                         <tr><td class="label-cell">規約同意</td><td class="value-cell"><span>${agreementText}</span></td></tr>
+                         <tr><td class="label-cell">署名</td><td class="value-cell">${signatureImage}</td></tr>
+                     </table>
+                </div>
+          `;
+            console.log("Summary generated.");
+        }
+
+        // ★★★ 最終送信処理 (本番用) ★★★
+        function submitForm() {
+            console.log("Final form data validation and submission started...");
+
+            // ★最終バリデーション (念のため)★
+            // ここでは validateStep を使わず、必須項目が formDataStore にあるかなどを最終確認
+            // (簡易的に reCAPTCHA に進みます)
+
+            // reCAPTCHAポップアップを表示
+            if (serverError) serverError.style.display = 'none';
+            if (recaptchaPopup) recaptchaPopup.style.display = 'flex';
+
+            // reCAPTCHAウィジェットが未描画なら描画する
+            if (recaptchaWidgetId === null) {
+                console.log("Rendering reCAPTCHA for submission...");
+                try {
+                    recaptchaWidgetId = grecaptcha.render('recaptcha-widget', {
+                        'sitekey': RECAPTCHA_SITE_KEY,
+                        'callback': onRecaptchaSuccess // ★成功したら onRecaptchaSuccess を呼ぶ
+                    });
+                } catch (e) {
+                    console.error("Error rendering reCAPTCHA:", e);
+                    showGlobalError("reCAPTCHAの表示に失敗しました。");
+                    if (recaptchaPopup) recaptchaPopup.style.display = 'none';
+                }
+            } else {
+                console.log("Resetting reCAPTCHA for submission...");
+                try {
+                    grecaptcha.reset(recaptchaWidgetId);
+                } catch (e) {
+                    console.error("Error resetting reCAPTCHA:", e);
+                }
+            }
+        }
+
+        // ★★★ reCAPTCHA認証に成功した時のコールバック関数 (退会フォームとほぼ同じ) ★★★
+        async function onRecaptchaSuccess(recaptchaToken) {
+            console.log("reCAPTCHA success, preparing to send data...");
+            if (recaptchaPopup) recaptchaPopup.style.display = 'none';
+            if (loadingMessage) loadingMessage.style.display = 'flex';
+            // フォームコンテナはまだ隠さない (エラー時に戻すため)
+            // if(formContainer) formContainer.style.display = 'none'; 
+
+            // ★ 最終確認画面のデータを再取得・送信データとして確定 ★
+            // (saveStepData ではなく、generateSummary と同じロジックで全要素から取得)
+            const finalData = {
+                // お子様情報
+                'child-sei': document.getElementById('child-sei')?.value || '',
+                'child-mei': document.getElementById('child-mei')?.value || '',
+                'child-furigana-sei': document.getElementById('child-furigana-sei')?.value || '',
+                'child-furigana-mei': document.getElementById('child-furigana-mei')?.value || '',
+                'child-grade': document.getElementById('child-grade')?.value || '',
+                'child-gender': document.querySelector('input[name="child-gender"]:checked')?.value || '',
+                'child-school': document.getElementById('child-school')?.value || '',
+                // 保護者情報
+                'parent-sei': document.getElementById('parent-sei')?.value || '',
+                'parent-mei': document.getElementById('parent-mei')?.value || '',
+                'parent-furigana-sei': document.getElementById('parent-furigana-sei')?.value || '',
+                'parent-furigana-mei': document.getElementById('parent-furigana-mei')?.value || '',
+                'postal-code': document.getElementById('postal-code')?.value || '',
+                'parent-address-pref': document.getElementById('address-pref')?.value || '',
+                'parent-address-city': document.getElementById('address-city')?.value || '',
+                'parent-address-bldg': document.getElementById('address-bldg')?.value || '',
+                'parent-tel': (document.getElementById('parent-tel1')?.value && document.getElementById('parent-tel2')?.value && document.getElementById('parent-tel3')?.value) ?
+                    `${document.getElementById('parent-tel1').value}-${document.getElementById('parent-tel2').value}-${document.getElementById('parent-tel3').value}` : '',
+                // 勤務先
+                'work-name': document.getElementById('work-name')?.value || '',
+                'work-address': document.getElementById('work-address')?.value || '',
+                'work-tel': document.getElementById('work-tel')?.value || '',
+                // コース情報
+                'course-plan': document.getElementById('course-plan')?.value || '',
+                'course-freq': document.getElementById('course-freq')?.value || '',
+                'subjects': selectedSubjects || [], // グローバル変数から
+                'selectedTimes': selectedTimes || [], // グローバル変数から
+                // 同意・署名
+                'agreement-check': document.getElementById('agreement-check')?.checked || false,
+                'signature-data': (signaturePad && !signaturePad.isEmpty()) ? signaturePad.toDataURL() : null, // グローバル変数から
+                // 認証トークン
+                'recaptchaToken': recaptchaToken
+            };
+
+            console.log("Sending final data to Netlify Function...");
+
+            // Netlifyのサーバー機能（Function）を呼び出す
+            try {
+                const response = await fetch('/.netlify/functions/submit-form', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(finalData) // ★ finalData を送信
+                });
+
+                const result = await response.json();
+
+                if (response.ok && result.success) {
+                    // 成功！ 完了ページのHTMLで body を上書き (または完了ステップへ移動)
+                    if (loadingMessage) loadingMessage.style.display = 'none';
+                    console.log("Submission successful!");
+                    if (result.htmlContent) {
+                        document.body.innerHTML = result.htmlContent; // 退会フォーム方式
+                    } else {
+                        goToStep('step-completion'); // ステップ遷移方式
+                    }
+                } else {
+                    // サーバー側（Function）でエラー
+                    throw new Error(result.message || '不明なサーバーエラーが発生しました。');
+                }
+            } catch (error) {
+                // 通信失敗またはサーバーエラー
+                console.error("Error submitting form:", error);
+                if (loadingMessage) loadingMessage.style.display = 'none';
+                // if(formContainer) formContainer.style.display = 'block'; // フォームを再表示
+                showGlobalError("送信に失敗しました: " + error.message); // エラーメッセージを表示
+            }
+        }
+
+        // --- エラー表示関数 (グローバル) ---
+        function showGlobalError(message) {
+            console.error("Showing Global Error:", message);
+            // フォームを隠さずにエラーメッセージだけ表示する
+            if (serverError) {
+                serverError.textContent = "エラー: " + message;
+                serverError.style.display = 'block';
+            }
+            // 送信中表示が出ていたら隠す
+            if (loadingMessage) loadingMessage.style.display = 'none';
+        }
+
+        // 学年に応じて「科目」「週回数」「時間割表」を一括更新する関数
+        function updateCourseOptions() {
+            const gradeInput = document.getElementById('child-grade');
+            const grade = gradeInput ? gradeInput.value : '';
+            console.log("Updating course options for grade:", grade);
+
+            const freqSelect = document.getElementById('course-freq');
+            const freqNote = document.getElementById('course-freq-note'); // 追加：注意書き要素
+
+            // 各エリアのコンテナ
+            const subjectsCheckboxContainer = document.getElementById('course-subjects-checkboxes');
+            const subjectsTableContainerHS = document.getElementById('course-subjects-table-hs');
+            const subjectsPlaceholder = document.getElementById('subjects-placeholder');
+
+            // 時間割コンテナ（小学生用はID付きの親div、中高生用もID付き）
+            const esContainer = document.getElementById('timetable-container-es');
+            const hsContainer = document.getElementById('timetable-container-hs');
+
+            // --- 1. 初期化 ---
+            // 科目リセット
+            if (subjectsCheckboxContainer) subjectsCheckboxContainer.classList.add('hidden');
+            if (subjectsTableContainerHS) subjectsTableContainerHS.classList.add('hidden');
+            if (subjectsPlaceholder) subjectsPlaceholder.style.display = 'block';
+            selectedSubjects = [];
+            document.querySelectorAll('.subject-cell.selected').forEach(cell => cell.classList.remove('selected'));
+
+            // 時間割リセット
+            selectedTimes = [];
+            document.querySelectorAll('.time-slot.selected').forEach(el => el.classList.remove('selected'));
+            updateMaxSlots(); // カウンターリセット
+
+            // コンテナを一旦隠す
+            if (esContainer) esContainer.classList.add('hidden');
+            if (hsContainer) hsContainer.classList.add('hidden');
+            // 注意書きリセット
+            if (freqNote) freqNote.textContent = "";
+
+
+            if (!grade) {
+                freqSelect.innerHTML = '<option value="">先に学年を選択してください</option>';
+                return;
+            }
+
+            // --- 2. 学年別分岐 ---
+
+            const isHighSchool = grade.startsWith('高') || grade === '高卒生';
+            const isJuniorHigh = grade.startsWith('中');
+            const isElementary = grade.startsWith('小');
+
+            if (subjectsPlaceholder) subjectsPlaceholder.style.display = 'none';
+
+            // ▼▼▼ 中学生・高校生・高卒生の場合 ▼▼▼
+            if (isJuniorHigh || isHighSchool) {
+                // 2-A. 週回数（80分単位）
+                freqSelect.innerHTML = `
+                    <option value="">選択してください</option>
+                    <option value="1">40分週2回（80分授業 月4回）</option>
+                    <option value="2">40分週4回（80分授業 月8回）</option>
+                    <option value="3">40分週6回（80分授業 月12回）</option>
+                    <option value="4">40分週8回（80分授業 月16回）</option>
+                    <option value="5">40分週10回（80分授業 月20回）</option>
+                `;
+                if (freqNote) freqNote.textContent = "※中高生は80分コマ（40分×2コマ）での受講が必要です。"; // 必要であれば表示
+
+                // 2-B. 時間割表（中高生用を表示）
+                if (hsContainer) hsContainer.classList.remove('hidden');
+
+                // 2-C. 科目選択
+                if (isJuniorHigh) {
+                    // 中学生：チェックボックス
+                    if (subjectsCheckboxContainer) {
+                        subjectsCheckboxContainer.classList.remove('hidden');
+                        subjectsCheckboxContainer.innerHTML = `
+                            <label><input type="checkbox" name="subject" value="英語"> 英語</label>
+                            <label><input type="checkbox" name="subject" value="数学"> 数学</label>
+                            <label><input type="checkbox" name="subject" value="国語"> 国語</label>
+                            <label><input type="checkbox" name="subject" value="理科"> 理科</label>
+                            <label><input type="checkbox" name="subject" value="社会"> 社会</label>
+                        `;
+                        setupSubjectCheckboxListeners();
+                    }
+                } else {
+                    // 高校生：テーブル
+                    if (subjectsTableContainerHS) {
+                        subjectsTableContainerHS.classList.remove('hidden');
+                        setupSubjectTableClickListener();
+                    }
+                }
+
+            }
+            // ▼▼▼ 小学生の場合 ▼▼▼
+            else if (isElementary) {
+                // 2-A. 週回数（40分単位、1〜10コマ）
+                let options = '<option value="">選択してください</option>';
+                for (let i = 1; i <= 10; i++) {
+                    options += `<option value="${i}">週${i}コマ</option>`;
+                }
+                freqSelect.innerHTML = options;
+                if (freqNote) freqNote.textContent = "※小学生は1コマ40分授業となります。"; // ★追加した注意書き
+
+                // 2-B. 時間割表（小学生用を表示）
+                if (esContainer) esContainer.classList.remove('hidden');
+
+                // 2-C. 科目選択
+                if (subjectsCheckboxContainer) {
+                    subjectsCheckboxContainer.classList.remove('hidden');
+                    subjectsCheckboxContainer.innerHTML = `
+                        <label><input type="checkbox" name="subject" value="英語"> 英語</label>
+                        <label><input type="checkbox" name="subject" value="算数"> 算数</label>
+                        <label><input type="checkbox" name="subject" value="国語"> 国語</label>
+                        <label><input type="checkbox" name="subject" value="理科"> 理科</label>
+                        <label><input type="checkbox" name="subject" value="社会"> 社会</label>
+                    `;
+                    setupSubjectCheckboxListeners();
+                }
+            }
+        }
+
+        // 科目チェックボックスが変更されたときの処理
+        function handleSubjectCheckboxChange(event) {
+            if (event.target.checked) {
+                if (!selectedSubjects.includes(event.target.value)) {
+                    selectedSubjects.push(event.target.value);
+                }
+            } else {
+                selectedSubjects = selectedSubjects.filter(sub => sub !== event.target.value);
+            }
+            console.log("Selected subjects (checkbox):", selectedSubjects);
+        }
+        // 科目チェックボックスにリスナーを設定する関数
+        function setupSubjectCheckboxListeners() {
+            const checkboxes = document.querySelectorAll('#course-subjects-checkboxes input[type="checkbox"]');
+            checkboxes.forEach(cb => {
+                cb.removeEventListener('change', handleSubjectCheckboxChange); // 古いリスナーを削除
+                cb.addEventListener('change', handleSubjectCheckboxChange); // 新しいリスナーを設定
+            });
+            console.log("Subject checkbox listeners setup.");
+        }
+
+        let subjectTableListenerAttached = false; // リスナーが設定済みかどうかのフラグ
+
+        // 高校生科目テーブルのクリックイベント処理
+        function handleSubjectTableClick(event) {
+            if (!event.target.classList.contains('subject-cell')) return;
+
+            const clickedCell = event.target;
+            const subject = clickedCell.dataset.subject;
+
+            clickedCell.classList.toggle('selected'); // 選択状態をトグル
+
+            // selectedSubjects 配列を更新
+            if (clickedCell.classList.contains('selected')) {
+                if (!selectedSubjects.includes(subject)) {
+                    selectedSubjects.push(subject);
+                }
+            } else {
+                selectedSubjects = selectedSubjects.filter(sub => sub !== subject);
+            }
+            console.log("Selected subjects (table):", selectedSubjects);
+        }
+
+        // 高校生科目テーブルにリスナーを設定する関数 (初回のみ実行)
+        function setupSubjectTableClickListener() {
+            if (!subjectTableListenerAttached && subjectsTableContainerHS) {
+                const table = subjectsTableContainerHS.querySelector('.subject-table');
+                if (table) {
+                    table.addEventListener('click', handleSubjectTableClick);
+                    subjectTableListenerAttached = true;
+                    console.log("Subject table click listener setup.");
+                }
+            }
+        }
+
+        // --- YouTube動画制御（終了時に関連動画を出さずにサムネイルに戻す） ---
+        var player;
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('youtube-player', {
+                height: '100%',
+                width: '100%',
+                videoId: 'rjfCDpiNgiQ', // ★ここに動画IDを入れる
+                playerVars: {
+                    'rel': 0,           // 念のため関連動画を自社のみに制限
+                    'modestbranding': 1 // YouTubeロゴを控えめに
+                },
+                events: {
+                    'onStateChange': onPlayerStateChange
+                }
+            });
+        }
+
+        function onPlayerStateChange(event) {
+            // 動画が終了(ENDED)した場合
+            if (event.data == YT.PlayerState.ENDED) {
+                // 動画を完全に停止（これにより最初のサムネイル画面に戻る）
+                player.stopVideo();
+            }
+        }
+
+    </script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.google.com/recaptcha/api.js?onload=recaptchaLoaded&render=explicit" async defer></script>
+    <script src="https://www.youtube.com/iframe_api"></script>
+</body>
+
+</html>

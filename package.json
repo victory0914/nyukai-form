@@ -1,16 +1,9 @@
 {
   "name": "nyukai-form",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "description": "Enrollment Form with Netlify Functions",
   "dependencies": {
-    "firebase-admin": "^13.5.0",
+    "firebase-admin": "^11.11.1",
     "node-fetch": "^2.7.0"
   }
 }

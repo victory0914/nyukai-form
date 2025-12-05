@@ -1,92 +1,76 @@
-// --- 必要な部品を読み込む ---
 const admin = require('firebase-admin');
 const fetch = require('node-fetch');
-const fs = require('fs');
-const path = require('path');
 
-// --- Netlifyの「秘密の鍵」を読み込む ---
+// 環境変数の読み込み
 const { RECAPTCHA_SECRET_KEY, FIREBASE_SERVICE_ACCOUNT } = process.env;
 
-// --- Firebaseの初期化 ---
+// Firebase Admin SDK 初期化
 try {
-  const serviceAccount = JSON.parse(FIREBASE_SERVICE_ACCOUNT);
   if (admin.apps.length === 0) {
+    if (!FIREBASE_SERVICE_ACCOUNT) {
+      throw new Error('FIREBASE_SERVICE_ACCOUNT environment variable is missing.');
+    }
+    const serviceAccount = JSON.parse(FIREBASE_SERVICE_ACCOUNT);
     admin.initializeApp({
       credential: admin.credential.cert(serviceAccount)
     });
+    console.log("Firebase Admin Initialized");
   }
 } catch (e) {
   console.error('Firebase Admin Init Error:', e.message);
 }
+
 const db = admin.firestore();
 
-
-// --- メインのサーバー処理 ---
 exports.handler = async (event) => {
+  // POSTメソッド以外は拒否
   if (event.httpMethod !== 'POST') {
     return { statusCode: 405, body: JSON.stringify({ message: 'Method Not Allowed' }) };
   }
 
   try {
     const data = JSON.parse(event.body);
-    const { recaptchaToken, signatureData, ...formData } = data; // reCAPTCHAと署名を分離
+    const { recaptchaToken, signatureData, ...formData } = data;
 
-    // 1. reCAPTCHAの検証
-    if (!RECAPTCHA_SECRET_KEY) throw new Error('RECAPTCHA_SECRET_KEY is not set.');
+    // 1. reCAPTCHA 検証
+    if (!RECAPTCHA_SECRET_KEY) {
+        console.error('RECAPTCHA_SECRET_KEY is not set.');
+        throw new Error('Server configuration error.');
+    }
     
-    const recaptchaResponse = await fetch('https://www.google.com/recaptcha/api/siteverify', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: `secret=${RECAPTCHA_SECRET_KEY}&response=${recaptchaToken}`
-    });
+    const verifyUrl = `https://www.google.com/recaptcha/api/siteverify?secret=${RECAPTCHA_SECRET_KEY}&response=${recaptchaToken}`;
+    const recaptchaResponse = await fetch(verifyUrl, { method: 'POST' });
     const recaptchaResult = await recaptchaResponse.json();
 
     if (!recaptchaResult.success) {
-      console.error('reCAPTCHA verification failed:', recaptchaResult['error-codes']);
+      console.error('reCAPTCHA failed:', recaptchaResult['error-codes']);
       return {
-        statusCode: 403,
-        body: JSON.stringify({ success: false, message: 'reCAPTCHA認証に失敗しました。' })
+        statusCode: 400,
+        body: JSON.stringify({ success: false, message: 'ロボット認証に失敗しました。もう一度お試しください。' })
       };
     }
 
-    // 2. ★★★ ここにサーバー側での詳細なデータ検証を追加可能 ★★★
-    // (例: 週回数と時間割のコマ数が一致しているか？ 中高生のペアは正しいか？)
-    // 今回は reCAPTCHA 通過 = OK とします。
-
-    // 3. 全ての検証OK！ データベースに回答を保存
-    // 署名データ(Base64)は非常に大きいため、別途保存するか、このまま保存するか検討が必要
-    // ここでは一緒に保存します。
+    // 2. データベース保存
+    // サーバー時刻を付与
     await db.collection('enrollment_answers').add({
-      ...formData, // 氏名、学年、住所、コース、科目、時間割など
-      signatureData: signatureData || null, // 署名データ
-      submittedAt: admin.firestore.FieldValue.serverTimestamp() // サーバー時刻
+      ...formData,
+      signatureData: signatureData || null,
+      submittedAt: admin.firestore.FieldValue.serverTimestamp(),
+      userAgent: event.headers['user-agent'] || 'unknown',
+      ip: event.headers['client-ip'] || 'unknown'
     });
 
-    // 4. 成功したので、完了ページのHTMLを読み込む
-    // (退会フォームと同様のロジック)
-    const completionPath = path.resolve(__dirname, '..', '..', 'completion.html');
-    let htmlContent;
-    try {
-         htmlContent = fs.readFileSync(completionPath, 'utf8');
-    } catch (readErr) {
-         console.warn('completion.html not found, sending default success message.');
-         // completion.html が（まだ）ない場合でも成功を返す
-         return {
-              statusCode: 200,
-              body: JSON.stringify({ success: true, message: "Submission successful, but completion page missing." })
-         };
-    }
-
+    // 3. 成功レスポンス (JSON)
     return {
       statusCode: 200,
-      body: JSON.stringify({ success: true, htmlContent: htmlContent })
+      body: JSON.stringify({ success: true, message: 'お申し込みを受け付けました。' })
     };
 
   } catch (error) {
-    console.error('Server Error:', error);
+    console.error('Server Handler Error:', error);
     return {
       statusCode: 500,
-      body: JSON.stringify({ success: false, message: `サーバーエラーが発生しました: ${error.message}` })
+      body: JSON.stringify({ success: false, message: 'サーバーエラーが発生しました。時間をおいて再送信してください。' })
     };
   }
 };
